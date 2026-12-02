@@ -57,11 +57,13 @@ export const LandParcelsTable: React.FC<LandParcelsTableProps> = ({
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       const matchTitle = parcel.title?.toLowerCase().includes(q) || false;
+      const matchContact = (parcel.contactName || parcel.ownerName)?.toLowerCase().includes(q) || false;
+      const matchPhone = (parcel.contactPhone || parcel.ownerPhone)?.toLowerCase().includes(q) || false;
       const matchCity = parcel.city?.toLowerCase().includes(q) || false;
       const matchSector = parcel.sector?.toLowerCase().includes(q) || false;
       const matchSurvey = parcel.plotSurveyNumber?.toLowerCase().includes(q) || false;
       const matchAgency = parcel.agencyName?.toLowerCase().includes(q) || false;
-      return matchTitle || matchCity || matchSector || matchSurvey || matchAgency;
+      return matchTitle || matchContact || matchPhone || matchCity || matchSector || matchSurvey || matchAgency;
     }
     return true;
   });
@@ -167,6 +169,13 @@ export const LandParcelsTable: React.FC<LandParcelsTableProps> = ({
                             </a>
                           )}
                         </div>
+                        {(parcel.contactName || parcel.ownerName) && (
+                          <div className="text-[10px] text-slate-500 mt-0.5 truncate">
+                            {parcel.contactName || parcel.ownerName}
+                            {parcel.contactPhone || parcel.ownerPhone ? ` • ${parcel.contactPhone || parcel.ownerPhone}` : ''}
+                            {parcel.userType ? ` (${parcel.userType})` : ''}
+                          </div>
+                        )}
                         {parcel.plotSurveyNumber && (
                           <div className="text-[10px] text-slate-400 font-mono mt-0.5 truncate">
                             {parcel.plotSurveyNumber}
@@ -208,21 +217,27 @@ export const LandParcelsTable: React.FC<LandParcelsTableProps> = ({
                     ) : null}
                   </td>
 
-                  {/* Ownership & Legal */}
+                  {/* Submitter & Mandate */}
                   <td className="py-4 px-4">
                     <div className="text-xs font-semibold text-slate-800">
-                      {getOwnershipLabel(parcel.ownershipType)}
+                      {parcel.userType === 'AGENT' ? 'Agent / Partner' : parcel.ownershipType ? getOwnershipLabel(parcel.ownershipType) : 'Direct Owner'}
                     </div>
                     <div className="flex items-center gap-2 mt-1">
-                      {parcel.hasClearTitle ? (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-700">
-                          <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                          <span>Clear Title</span>
-                        </span>
+                      {parcel.hasClearTitle !== undefined ? (
+                        parcel.hasClearTitle ? (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-700">
+                            <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                            <span>Clear Title</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-700">
+                            <AlertCircle className="w-3 h-3 text-amber-600" />
+                            <span>Check Title</span>
+                          </span>
+                        )
                       ) : (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-700">
-                          <AlertCircle className="w-3 h-3 text-amber-600" />
-                          <span>Check Title</span>
+                        <span className="text-[10px] font-semibold text-slate-500">
+                          {parcel.isPriceNegotiable !== false ? 'Negotiable' : 'Fixed Price'}
                         </span>
                       )}
                       {parcel.agencyName && (

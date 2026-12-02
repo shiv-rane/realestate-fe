@@ -98,7 +98,8 @@ export function getDealTypeLabel(dealType: ProposedDealType): string {
 /**
  * Human readable label for OwnershipType
  */
-export function getOwnershipLabel(ownership: OwnershipType): string {
+export function getOwnershipLabel(ownership?: OwnershipType): string {
+  if (!ownership) return 'Standard';
   const map: Record<OwnershipType, string> = {
     FREEHOLD: 'Freehold',
     LEASEHOLD: 'Leasehold',

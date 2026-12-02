@@ -172,17 +172,16 @@ export async function apiClient<T>(
     throw new ApiError(err.message || 'Network request failed', 0);
   }
 
-  // Handle 401 Unauthorized: clear storage and route back to /login
+  // Handle 401 Unauthorized: clear storage and handle redirect only for admin routes
   if (response.status === 401) {
     clearAuthSession();
     window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT));
-    
-    // Smoothly redirect to /login if not already on /login
-    if (window.location.pathname !== '/login') {
-      window.history.pushState({}, '', '/login');
+
+    if (window.location.pathname.startsWith('/admin') && window.location.pathname !== '/admin/login') {
+      window.history.pushState({}, '', '/admin/login');
       window.dispatchEvent(new PopStateEvent('popstate'));
     }
-    
+
     throw new ApiError('Session expired or unauthorized. Please log in again.', 401);
   }
 

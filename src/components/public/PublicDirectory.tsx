@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Developer } from '../../types';
 import { VerificationBadge, ExpertiseBadge } from '../common/Badge';
 import { Modal } from '../common/Modal';
-import { useToast } from '../common/Toast';
+import { LandSubmitForm } from '../lands/LandSubmitForm';
 import { useLanguage } from '../../context/LanguageContext';
 import {
   Building2,
@@ -13,51 +13,70 @@ import {
   Filter,
   Award,
   Users,
-  Handshake,
   LandPlot,
   Briefcase,
   CheckCircle2,
-  Send,
   Building,
-  Phone,
-  User,
   LayoutDashboard
 } from 'lucide-react';
 
 interface PublicDirectoryProps {
   developers: Developer[];
   onSelectDeveloper: (id: string) => void;
+  onSubmitLand?: () => void;
   dashboardLabel?: string;
   onNavigateToDashboard?: () => void;
-  onNavigateToOwnerDashboard?: () => void;
 }
+
+const POPUP_SEEN_KEY = 'bhoomisetu_land_popup_seen';
+const LAND_SUBMITTED_KEY = 'bhoomisetu_land_submitted';
 
 export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
   developers,
   onSelectDeveloper,
+  onSubmitLand,
   dashboardLabel,
-  onNavigateToDashboard,
-  onNavigateToOwnerDashboard
+  onNavigateToDashboard
 }) => {
-  const { showToast } = useToast();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [search, setSearch] = useState('');
   const [cityFilter, setCityFilter] = useState('ALL');
   const [expertiseFilter, setExpertiseFilter] = useState('ALL');
   const [landModalOpen, setLandModalOpen] = useState(false);
 
-  // Land owner / Agent submission state
-  const [landForm, setLandForm] = useState({
-    userType: 'LAND_OWNER',
-    name: '',
-    phone: '',
-    email: '',
-    city: 'Bengaluru',
-    parcelSize: '',
-    transactionType: 'JV',
-    notes: ''
-  });
-  const [submittingLand, setSubmittingLand] = useState(false);
+  // Trigger pop-up automatically after 30 seconds on page (once per session)
+  useEffect(() => {
+    try {
+      if (
+        sessionStorage.getItem(POPUP_SEEN_KEY) ||
+        sessionStorage.getItem(LAND_SUBMITTED_KEY)
+      ) {
+        return;
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    const timer = window.setTimeout(() => {
+      setLandModalOpen(true);
+      try {
+        sessionStorage.setItem(POPUP_SEEN_KEY, '1');
+      } catch {
+        // ignore
+      }
+    }, 30000);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const handleCloseLandModal = () => {
+    setLandModalOpen(false);
+    try {
+      sessionStorage.setItem(POPUP_SEEN_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };
 
   // Collect all unique cities
   const allCities = Array.from(
@@ -78,35 +97,6 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
 
     return matchSearch && matchCity && matchExpertise;
   });
-
-  const handleLandSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!landForm.name || !landForm.phone) {
-      showToast('error', 'Missing Information', 'Please provide your name and phone number.');
-      return;
-    }
-
-    setSubmittingLand(true);
-    setTimeout(() => {
-      setSubmittingLand(false);
-      showToast(
-        'success',
-        'Mandate Submitted Successfully',
-        'Our institutional alliance director will review your parcel details and connect you with matching Tier-1 developers.'
-      );
-      setLandModalOpen(false);
-      setLandForm({
-        userType: 'LAND_OWNER',
-        name: '',
-        phone: '',
-        email: '',
-        city: 'Bengaluru',
-        parcelSize: '',
-        transactionType: 'JV',
-        notes: ''
-      });
-    }, 600);
-  };
 
   return (
     <div className="pb-20">
@@ -135,11 +125,27 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mt-8">
+              <button
+                type="button"
+                onClick={() => {
+                  if (onSubmitLand) {
+                    onSubmitLand();
+                  } else {
+                    setLandModalOpen(true);
+                  }
+                }}
+                className="w-full sm:w-auto px-7 py-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white text-sm sm:text-base font-extrabold shadow-lg shadow-emerald-900/20 flex items-center justify-center gap-2.5 transition-all hover:scale-[1.02] cursor-pointer"
+              >
+                <LandPlot className="w-5 h-5" />
+                <span>{t.hero.submitLandButton}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
               <a
                 href="#developers-section"
-                className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-900/10 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full sm:w-auto px-6 py-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 hover:border-slate-400 text-sm font-bold shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
-                <Building2 className="w-4 h-4" />
+                <Building2 className="w-4 h-4 text-emerald-600" />
                 <span>{t.hero.exploreButton}</span>
               </a>
 
@@ -147,9 +153,9 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
                 <button
                   type="button"
                   onClick={onNavigateToDashboard}
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 hover:border-slate-400 text-sm font-bold shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
-                  <LayoutDashboard className="w-4 h-4 text-emerald-600" />
+                  <LayoutDashboard className="w-4 h-4 text-emerald-400" />
                   <span>{dashboardLabel || t.dashboardNav.goToDashboard}</span>
                 </button>
               )}
@@ -399,159 +405,19 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
         )}
       </section>
 
-      {/* 3. LAND MANDATE / INQUIRY MODAL (FOR LAND OWNERS & AGENTS) */}
+      {/* 3. DIRECT SINGLE-STEP LAND SUBMISSION MODAL (Auto-triggers after 30 seconds) */}
       <Modal
         isOpen={landModalOpen}
-        onClose={() => setLandModalOpen(false)}
-        title="Submit Land Parcel or Alliance Mandate"
-        subtitle="Connect your land opportunity directly with verified Tier-1 builders"
-        maxWidth="lg"
+        onClose={handleCloseLandModal}
+        title={language === 'mr' ? 'तुमची जमीन दाखल करा — बिल्डर्सकडून थेट ऑफर्स मिळवा' : 'List Your Land — Get Direct Offers from Top Builders'}
+        subtitle={language === 'mr' ? 'लॉगिनची गरज नाही • एकाच टप्प्यात माहिती भरा' : 'No login required • Complete single-step submission in under 60 seconds'}
+        maxWidth="3xl"
       >
-        <form onSubmit={handleLandSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              I am a:
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setLandForm({ ...landForm, userType: 'LAND_OWNER' })}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-                  landForm.userType === 'LAND_OWNER'
-                    ? 'bg-emerald-50 border-emerald-500 text-emerald-800 shadow-2xs'
-                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                <LandPlot className="w-4 h-4 text-emerald-600" />
-                <span>Land Owner / Title Holder</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setLandForm({ ...landForm, userType: 'AGENT' })}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-                  landForm.userType === 'AGENT'
-                    ? 'bg-blue-50 border-blue-500 text-blue-800 shadow-2xs'
-                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                <Briefcase className="w-4 h-4 text-blue-600" />
-                <span>Real Estate Agent / Broker</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Your Full Name *
-              </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                <input
-                  type="text"
-                  required
-                  value={landForm.name}
-                  onChange={e => setLandForm({ ...landForm, name: e.target.value })}
-                  placeholder="e.g. Rajesh Patil"
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Phone Number *
-              </label>
-              <div className="relative">
-                <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                <input
-                  type="tel"
-                  required
-                  value={landForm.phone}
-                  onChange={e => setLandForm({ ...landForm, phone: e.target.value })}
-                  placeholder="+91 98765 43210"
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                City / Location
-              </label>
-              <input
-                type="text"
-                value={landForm.city}
-                onChange={e => setLandForm({ ...landForm, city: e.target.value })}
-                placeholder="Bengaluru"
-                className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-emerald-600"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Parcel Size / Area
-              </label>
-              <input
-                type="text"
-                value={landForm.parcelSize}
-                onChange={e => setLandForm({ ...landForm, parcelSize: e.target.value })}
-                placeholder="e.g. 5.5 Acres or 50,000 sq.ft."
-                className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-emerald-600"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Preferred Deal Structure
-              </label>
-              <select
-                value={landForm.transactionType}
-                onChange={e => setLandForm({ ...landForm, transactionType: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 font-semibold"
-              >
-                <option value="JV">Joint Venture (JV)</option>
-                <option value="JDA">Joint Development (JDA)</option>
-                <option value="OUTRIGHT">Outright Sale</option>
-                <option value="REDEVELOPMENT">Redevelopment</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Parcel Details & Specifications
-            </label>
-            <textarea
-              rows={3}
-              value={landForm.notes}
-              onChange={e => setLandForm({ ...landForm, notes: e.target.value })}
-              placeholder="Zoning (Residential/Commercial), road width, clear title status, current encumbrances..."
-              className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 resize-none"
-            />
-          </div>
-
-          <div className="pt-2 flex items-center justify-end gap-3">
-            <button
-              type="button"
-              onClick={() => setLandModalOpen(false)}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submittingLand}
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md flex items-center gap-2 transition-all disabled:opacity-50"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>{submittingLand ? 'Submitting...' : 'Submit Deal Mandate'}</span>
-            </button>
-          </div>
-        </form>
+        <LandSubmitForm
+          isModal
+          onSuccess={() => handleCloseLandModal()}
+          onCancel={handleCloseLandModal}
+        />
       </Modal>
     </div>
   );

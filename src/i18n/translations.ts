@@ -23,6 +23,7 @@ export interface TranslationDictionary {
     titlePart3: string;
     subtitle: string;
     exploreButton: string;
+    submitLandButton: string;
     pillar1Title: string;
     pillar1Desc: string;
     pillar1Tag: string;
@@ -154,6 +155,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       subtitle:
         "Accelerate high-value Joint Ventures (JV), Joint Development Agreements (JDA), Outright Acquisitions, and Urban Redevelopment. Directly matching verified land parcels with India's Tier-1 RERA-accredited builders.",
       exploreButton: 'Explore Trusted Developers',
+      submitLandButton: 'Submit Land / Get Offers',
       pillar1Title: 'For Land Owners',
       pillar1Desc:
         "Monetize your prime land parcel through structured Joint Ventures (JV) or outright buyout with India's most credible builders. Zero brokers clutter, audited financials, and guaranteed project delivery.",
@@ -287,6 +289,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       subtitle:
         'संयुक्त भागीदारी (JV), संयुक्त विकास करार (JDA), थेट खरेदी-विक्री आणि शहरी पुनर्विकासाला गती द्या. खात्रीशीर जमीन पार्सल्स थेट भारतातील नामांकित RERA-नोंदणीकृत बिल्डर्सशी जोडणारा मंच.',
       exploreButton: 'विश्वसनीय विकासक शोधा',
+      submitLandButton: 'जमीन दाखल करा / ऑफर्स मिळवा',
       pillar1Title: 'जमीन मालकांसाठी',
       pillar1Desc:
         'आपली मौल्यवान जमीन नामांकित विकासकांसोबत संयुक्त भागीदारी (JV) किंवा थेट विक्रीद्वारे विकसित करा. मध्यस्थांशिवाय थेट व्यवहार, पारदर्शक हिशोब आणि वेळेत प्रकल्प पूर्तता.',

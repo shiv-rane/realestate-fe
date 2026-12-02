@@ -1,5 +1,7 @@
 export type AreaUnit = 'SQ_METERS' | 'SQ_FEET' | 'GUNTHA' | 'ACRES';
 
+export type LandSubmitterType = 'OWNER' | 'AGENT';
+
 export type ZoningCategory =
   | 'RESIDENTIAL'
   | 'COMMERCIAL'
@@ -27,23 +29,30 @@ export type LandParcelStatus =
   | 'IN_DISCUSSION';
 
 export interface LandParcelPayload {
+  contactName: string;
+  contactPhone: string;
+  contactEmail?: string;
+  userType: LandSubmitterType;
+
   title: string;
-  ownerName?: string;
-  ownerPhone?: string;
   city: string;
   sector: string;
-  sectorNumber?: string;
   state: string;
   pincode: string;
   plotSurveyNumber?: string;
   landmark?: string;
   locationUrl?: string;
+  latitude?: number;
+  longitude?: number;
+
   totalArea: number;
   areaUnit: AreaUnit;
   roadWidthFeet?: number;
   plotFacing?: string;
+
   zoning: ZoningCategory;
   dealType: ProposedDealType;
+
   expectedPrice?: number;
   pricePerUnit?: number;
   isPriceNegotiable?: boolean;
@@ -51,12 +60,17 @@ export interface LandParcelPayload {
   expectedSecurityDeposit?: number;
   expectedRent?: number;
   shiftingCharges?: number;
-  ownershipType: OwnershipType;
-  hasClearTitle: boolean;
-  isLitigationFree: boolean;
+
+  // Legacy/optional fields for backward compatibility with existing records
+  ownershipType?: OwnershipType;
+  hasClearTitle?: boolean;
+  isLitigationFree?: boolean;
   agencyName?: string;
   brokeragePercentage?: number;
   description?: string;
+  ownerName?: string;
+  ownerPhone?: string;
+  sectorNumber?: string;
 }
 
 export interface LandParcelResponse extends LandParcelPayload {

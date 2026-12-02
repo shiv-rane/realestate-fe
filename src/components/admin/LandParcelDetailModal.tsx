@@ -106,6 +106,43 @@ export const LandParcelDetailModal: React.FC<LandParcelDetailModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto space-y-6 flex-1 text-xs">
+          {/* Submitter Contact Details */}
+          {(parcel.contactName || parcel.ownerName || parcel.contactPhone || parcel.ownerPhone || parcel.contactEmail) && (
+            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Submitted By</span>
+                <span className="font-bold text-slate-900">
+                  {parcel.contactName || parcel.ownerName || 'Not Specified'}
+                </span>
+                {parcel.userType && (
+                  <span className="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                    {parcel.userType}
+                  </span>
+                )}
+              </div>
+              <div>
+                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Phone</span>
+                <span className="font-mono font-semibold text-slate-900">
+                  {parcel.contactPhone || parcel.ownerPhone || 'Not Provided'}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Email</span>
+                <span className="font-medium text-slate-800 break-all">
+                  {parcel.contactEmail || 'Not Provided'}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Coordinates</span>
+                <span className="font-mono text-slate-700">
+                  {parcel.latitude !== undefined && parcel.longitude !== undefined
+                    ? `${parcel.latitude}, ${parcel.longitude}`
+                    : 'Via Maps URL'}
+                </span>
+              </div>
+            </div>
+          )}
+
           {/* Key Metric Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
@@ -163,34 +200,44 @@ export const LandParcelDetailModal: React.FC<LandParcelDetailModalProps> = ({
               </div>
             </div>
 
-            {/* Legal & Ownership */}
+            {/* Valuation & Submission Metadata */}
             <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
               <div className="font-bold text-slate-900 border-b border-slate-100 pb-1.5 flex items-center justify-between">
-                <span>Legal & Ownership Assurances</span>
-                <span className="text-[10px] text-slate-400">Compliance</span>
+                <span>Valuation & Mandate Info</span>
+                <span className="text-[10px] text-slate-400">Commercials</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Title Classification:</span>
-                <span className="font-semibold text-slate-900">{getOwnershipLabel(parcel.ownershipType)}</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Clear Title Status:</span>
-                <span className={`font-semibold ${parcel.hasClearTitle ? 'text-emerald-700' : 'text-rose-600'}`}>
-                  {parcel.hasClearTitle ? 'Verified Clear Title' : 'Pending Encumbrance Check'}
-                </span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Litigation Free:</span>
-                <span className={`font-semibold ${parcel.isLitigationFree ? 'text-emerald-700' : 'text-rose-600'}`}>
-                  {parcel.isLitigationFree ? 'Free of Litigation' : 'Litigation Disclosed'}
-                </span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span className="text-slate-500">Agency / Channel Broker:</span>
+                <span className="text-slate-500">Price Per Unit:</span>
                 <span className="font-semibold text-slate-900">
-                  {parcel.agencyName ? `${parcel.agencyName} (${parcel.brokeragePercentage || 0}%)` : 'Direct Owner Submission'}
+                  {parcel.pricePerUnit ? `${formatIndianCurrency(parcel.pricePerUnit)} / ${getAreaUnitLabel(parcel.areaUnit)}` : 'Not Specified'}
                 </span>
               </div>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Price Negotiable:</span>
+                <span className={`font-semibold ${parcel.isPriceNegotiable !== false ? 'text-emerald-700' : 'text-slate-700'}`}>
+                  {parcel.isPriceNegotiable === undefined ? 'Not Specified' : parcel.isPriceNegotiable ? 'Yes (Negotiable)' : 'No (Fixed)'}
+                </span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Submitted As:</span>
+                <span className="font-semibold text-slate-900">
+                  {parcel.userType === 'AGENT' ? 'Channel Partner / Agent' : 'Land Owner (OWNER)'}
+                </span>
+              </div>
+              {parcel.ownershipType && (
+                <div className="flex justify-between py-1">
+                  <span className="text-slate-500">Title Classification:</span>
+                  <span className="font-semibold text-slate-900">{getOwnershipLabel(parcel.ownershipType)}</span>
+                </div>
+              )}
+              {parcel.agencyName && (
+                <div className="flex justify-between py-1">
+                  <span className="text-slate-500">Agency / Channel Broker:</span>
+                  <span className="font-semibold text-slate-900">
+                    {`${parcel.agencyName} (${parcel.brokeragePercentage || 0}%)`}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 

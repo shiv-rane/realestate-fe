@@ -179,14 +179,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
           ) : (
-            /* Not logged in: Show Login / Register button */
+            /* Public visitor: Direct Submit Land CTA (no login required) */
             <div className="flex items-center gap-2">
               <button
-                onClick={() => handleNavClick('login')}
+                onClick={() => handleNavClick('submit-land')}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm shadow-emerald-900/10 transition-all cursor-pointer"
               >
-                <User className="w-3.5 h-3.5" />
-                <span>{t.nav.signInRegister}</span>
+                <PlusCircle className="w-3.5 h-3.5" />
+                <span>{t.nav.submitLand}</span>
               </button>
             </div>
           )}
@@ -295,10 +295,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             ) : (
               <button
-                onClick={() => handleNavClick('login')}
-                className="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold text-center shadow-xs"
+                onClick={() => handleNavClick('submit-land')}
+                className="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold text-center shadow-xs flex items-center justify-center gap-1.5"
               >
-                {t.nav.signInRegister}
+                <PlusCircle className="w-4 h-4" />
+                <span>{t.nav.submitLand}</span>
               </button>
             )}
           </div>

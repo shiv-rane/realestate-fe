@@ -40,21 +40,13 @@ function AppContent() {
       setUserSession(session);
       setAdminUser(currentAdmin);
 
-      if (path === '/login') {
-        setCurrentView('login');
-      } else if (path === '/submit-land') {
-        // Protected route: check authentication
-        if (!session && !currentAdmin) {
-          showToast('info', 'Authentication Required', 'Please sign in to submit a land parcel.');
-          handleNavigate('login');
-        } else {
-          setCurrentView('submit-land');
-        }
+      if (path === '/login' || path === '/submit-land') {
+        // Login removed for land owners & agents — open direct single-step submission form
+        setCurrentView('submit-land');
       } else if (path === '/my-lands') {
         // Protected route: check authentication
         if (!session && !currentAdmin) {
-          showToast('info', 'Authentication Required', 'Please sign in to view your land submissions.');
-          handleNavigate('login');
+          setCurrentView('submit-land');
         } else {
           setCurrentView('my-lands');
         }
@@ -82,8 +74,10 @@ function AppContent() {
     const handleUnauthorized = () => {
       setUserSession(null);
       setAdminUser(null);
-      showToast('error', 'Session Expired', 'Your session has expired or is unauthorized. Please sign in again.');
-      handleNavigate('login');
+      if (window.location.pathname.startsWith('/admin')) {
+        showToast('error', 'Session Expired', 'Your admin session has expired. Please sign in again.');
+        handleNavigate('admin-login');
+      }
     };
 
     // Auth state changed listener
@@ -235,17 +229,17 @@ function AppContent() {
           />
         )}
 
-        {/* Page 2: Land Submission Form */}
+        {/* Page 2: Single-Step Land Submission Form (No Login Required) */}
         {currentView === 'submit-land' && (
           <LandSubmitForm
             editParcelId={editParcelId}
             onSuccess={() => {
               setEditParcelId(null);
-              handleNavigate('my-lands');
+              handleNavigate(userSession ? 'my-lands' : 'directory');
             }}
             onCancel={() => {
               setEditParcelId(null);
-              handleNavigate('my-lands');
+              handleNavigate(userSession ? 'my-lands' : 'directory');
             }}
           />
         )}
@@ -266,6 +260,10 @@ function AppContent() {
           <PublicDirectory
             developers={developers}
             onSelectDeveloper={id => handleNavigate('showcase', id)}
+            onSubmitLand={() => {
+              setEditParcelId(null);
+              handleNavigate('submit-land');
+            }}
             dashboardLabel={dashboardNav?.label}
             onNavigateToDashboard={dashboardNav?.onNavigate}
           />
