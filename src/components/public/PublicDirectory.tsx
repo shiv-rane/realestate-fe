@@ -17,7 +17,9 @@ import {
   Briefcase,
   CheckCircle2,
   Building,
-  LayoutDashboard
+  LayoutDashboard,
+  FileText,
+  Handshake
 } from 'lucide-react';
 
 interface PublicDirectoryProps {
@@ -210,23 +212,92 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
             </div>
           </div>
 
+          {/* 3-Step Horizontal "How It Works" Section */}
+          <div className="mt-14 max-w-6xl mx-auto">
+            <div className="text-center mb-8">
+              <span className="inline-block text-[11px] font-extrabold uppercase tracking-widest text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                {t.hero.howItWorksBadge}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-2.5">
+                {t.hero.howItWorksTitle}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-xl mx-auto">
+                {t.hero.howItWorksSubtitle}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 relative">
+              {[
+                {
+                  step: '01',
+                  title: t.hero.howStep1Title,
+                  desc: t.hero.howStep1Desc,
+                  icon: <FileText className="w-5 h-5 text-emerald-700" />,
+                  badgeBg: 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                },
+                {
+                  step: '02',
+                  title: t.hero.howStep2Title,
+                  desc: t.hero.howStep2Desc,
+                  icon: <ShieldCheck className="w-5 h-5 text-blue-700" />,
+                  badgeBg: 'bg-blue-50 border-blue-200 text-blue-700'
+                },
+                {
+                  step: '03',
+                  title: t.hero.howStep3Title,
+                  desc: t.hero.howStep3Desc,
+                  icon: <Handshake className="w-5 h-5 text-amber-700" />,
+                  badgeBg: 'bg-amber-50 border-amber-200 text-amber-700'
+                }
+              ].map((item, idx) => (
+                <div
+                  key={item.step}
+                  className="relative p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${item.badgeBg}`}>
+                        {item.icon}
+                      </div>
+                      <span className="text-xs font-black font-mono text-slate-300 tracking-widest">
+                        STEP {item.step}
+                      </span>
+                    </div>
+                    <h3 className="text-base font-bold text-slate-900 tracking-tight">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-2 leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+
+                  {idx < 2 && (
+                    <div className="hidden md:flex items-center justify-center absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white border border-slate-200 shadow-xs text-emerald-600">
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Platform Trust & Deal Pillars Bar */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm mt-10 max-w-5xl mx-auto text-center">
             <div>
-              <span className="text-2xl sm:text-3xl font-black text-slate-900">Direct JV & JDA</span>
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">Development Alliances</span>
+              <span className="text-2xl sm:text-3xl font-black text-slate-900">{t.hero.trust1Title}</span>
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">{t.hero.trust1Subtitle}</span>
             </div>
             <div className="border-l border-slate-100">
-              <span className="text-2xl sm:text-3xl font-black text-emerald-700">100% Verified</span>
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">State RERA Compliant</span>
+              <span className="text-2xl sm:text-3xl font-black text-emerald-700">{t.hero.trust2Title}</span>
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">{t.hero.trust2Subtitle}</span>
             </div>
             <div className="border-l border-slate-100">
-              <span className="text-2xl sm:text-3xl font-black text-slate-900">Clear Title</span>
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">Owner & Agent Parcels</span>
+              <span className="text-2xl sm:text-3xl font-black text-slate-900">{t.hero.trust3Title}</span>
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">{t.hero.trust3Subtitle}</span>
             </div>
             <div className="border-l border-slate-100">
-              <span className="text-2xl sm:text-3xl font-black text-slate-900">Zero Middlemen</span>
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">Direct Developer Desks</span>
+              <span className="text-2xl sm:text-3xl font-black text-slate-900">{t.hero.trust4Title}</span>
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">{t.hero.trust4Subtitle}</span>
             </div>
           </div>
         </div>
@@ -238,13 +309,13 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
           <div>
             <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-emerald-700 uppercase">
               <Building2 className="w-4 h-4" />
-              <span>Tier-1 Builder Partners</span>
+              <span>{t.hero.verifiedDevBadge}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
-              Trusted Real Estate Developers
+              {t.hero.verifiedDevTitle}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Select any developer to inspect their full delivery portfolio, active construction, and RERA credentials.
+              {t.hero.verifiedDevSubtitle}
             </p>
           </div>
         </div>
@@ -325,23 +396,23 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-500 flex items-center gap-1">
                         <Award className="w-3.5 h-3.5 text-amber-500" />
-                        Experience:
+                        {t.hero.expLabel}
                       </span>
-                      <span className="font-bold text-slate-800">{dev.yearsOfExperience}+ Years</span>
+                      <span className="font-bold text-slate-800">{dev.yearsOfExperience}{t.hero.yearsSuffix}</span>
                     </div>
 
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-500 flex items-center gap-1">
                         <Building2 className="w-3.5 h-3.5 text-emerald-600" />
-                        Portfolio:
+                        {t.hero.portfolioLabel}
                       </span>
-                      <span className="font-bold text-emerald-700">{projectCount} Projects</span>
+                      <span className="font-bold text-emerald-700">{projectCount} {t.hero.projectsSuffix}</span>
                     </div>
 
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-500 flex items-center gap-1">
                         <Users className="w-3.5 h-3.5 text-blue-500" />
-                        Happy Customers:
+                        {t.hero.happyCustLabel}
                       </span>
                       <span className="font-semibold text-slate-700">{dev.happyCustomersCount}</span>
                     </div>
@@ -366,7 +437,7 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
                     onClick={() => onSelectDeveloper(dev.id)}
                     className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold tracking-wide transition-all shadow-sm flex items-center justify-center gap-2 group-hover:bg-emerald-600"
                   >
-                    <span>Explore Projects</span>
+                    <span>{t.hero.exploreProjectsBtn}</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </button>
                   <p className="text-[10px] font-mono text-slate-400 text-center mt-2 truncate">

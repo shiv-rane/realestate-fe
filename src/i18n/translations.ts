@@ -33,8 +33,32 @@ export interface TranslationDictionary {
     pillar3Title: string;
     pillar3Desc: string;
     pillar3Tag: string;
+    howItWorksBadge: string;
+    howItWorksTitle: string;
+    howItWorksSubtitle: string;
+    howStep1Title: string;
+    howStep1Desc: string;
+    howStep2Title: string;
+    howStep2Desc: string;
+    howStep3Title: string;
+    howStep3Desc: string;
+    trust1Title: string;
+    trust1Subtitle: string;
+    trust2Title: string;
+    trust2Subtitle: string;
+    trust3Title: string;
+    trust3Subtitle: string;
+    trust4Title: string;
+    trust4Subtitle: string;
+    verifiedDevBadge: string;
     verifiedDevTitle: string;
     verifiedDevSubtitle: string;
+    expLabel: string;
+    yearsSuffix: string;
+    portfolioLabel: string;
+    projectsSuffix: string;
+    happyCustLabel: string;
+    exploreProjectsBtn: string;
     searchPlaceholder: string;
     allCities: string;
     allExpertise: string;
@@ -148,12 +172,12 @@ export const translations: Record<Language, TranslationDictionary> = {
       goToAdminConsole: 'Go to Admin Console'
     },
     hero: {
-      networkBadge: 'Institutional Real Estate Alliance Network',
+      networkBadge: 'Verified Land-to-Developer Platform • Maharashtra',
       titlePart1: 'We Connect',
       titlePart2: 'Land Owners and Agents',
       titlePart3: 'to Trusted Developers',
       subtitle:
-        "Accelerate high-value Joint Ventures (JV), Joint Development Agreements (JDA), Outright Acquisitions, and Urban Redevelopment. Directly matching verified land parcels with India's Tier-1 RERA-accredited builders.",
+        'List your land parcel or client mandate once. Get direct JV, JDA, Redevelopment, or Outright offers from RERA-verified Tier-1 builders—with zero broker clutter.',
       exploreButton: 'Explore Trusted Developers',
       submitLandButton: 'Submit Land / Get Offers',
       pillar1Title: 'For Land Owners',
@@ -168,9 +192,33 @@ export const translations: Record<Language, TranslationDictionary> = {
       pillar3Desc:
         'Source institutionally verified land parcels with audited title search reports, clear survey maps, and direct landowner access without intermediary friction.',
       pillar3Tag: 'Audited Title Parcels',
-      verifiedDevTitle: 'Verified Real Estate Developers',
+      howItWorksBadge: 'Simple 3-Step Process',
+      howItWorksTitle: 'How It Works',
+      howItWorksSubtitle: 'From submitting your land parcel to receiving direct offers from RERA-verified builders.',
+      howStep1Title: 'Submit Land Details',
+      howStep1Desc: 'Share basic location, area, and deal preference (JV, JDA, or Outright) in 2 minutes.',
+      howStep2Title: 'Verification & Matching',
+      howStep2Desc: 'We verify title basics and match your parcel directly with vetted builders looking in your area.',
+      howStep3Title: 'Receive Direct Offers',
+      howStep3Desc: 'Connect straight with builder decision-makers to negotiate and close—no middlemen.',
+      trust1Title: 'Direct JV & JDA',
+      trust1Subtitle: 'Development Alliances',
+      trust2Title: '100% Verified',
+      trust2Subtitle: 'State RERA Compliant',
+      trust3Title: 'Clear Title',
+      trust3Subtitle: 'Owner & Agent Parcels',
+      trust4Title: 'Zero Middlemen',
+      trust4Subtitle: 'Direct Developer Desks',
+      verifiedDevBadge: 'Tier-1 Builder Partners',
+      verifiedDevTitle: 'Trusted Real Estate Developers',
       verifiedDevSubtitle:
-        'Explore corporate track records, RERA registrations, ongoing townships, and core execution expertise across major urban growth centers.',
+        'Select any developer to inspect their full delivery portfolio, active construction, and RERA credentials.',
+      expLabel: 'Experience:',
+      yearsSuffix: '+ Years',
+      portfolioLabel: 'Portfolio:',
+      projectsSuffix: 'Projects',
+      happyCustLabel: 'Happy Customers:',
+      exploreProjectsBtn: 'Explore Projects',
       searchPlaceholder: 'Search developer by name, RERA, or city...',
       allCities: 'All Cities',
       allExpertise: 'All Expertise',
@@ -282,12 +330,12 @@ export const translations: Record<Language, TranslationDictionary> = {
       goToAdminConsole: 'प्रशासक कन्सोल'
     },
     hero: {
-      networkBadge: 'संस्थात्मक रिअल इस्टेट विकास भागीदारी नेटवर्क',
+      networkBadge: 'प्रमाणित जमीन व विकासक मंच • महाराष्ट्र',
       titlePart1: 'आम्ही जोडतो',
       titlePart2: 'जमीन मालक व एजंट्सना',
       titlePart3: 'विश्वसनीय विकासकांशी',
       subtitle:
-        'संयुक्त भागीदारी (JV), संयुक्त विकास करार (JDA), थेट खरेदी-विक्री आणि शहरी पुनर्विकासाला गती द्या. खात्रीशीर जमीन पार्सल्स थेट भारतातील नामांकित RERA-नोंदणीकृत बिल्डर्सशी जोडणारा मंच.',
+        'तुमची जमीन किंवा क्लायंटचा प्रस्ताव एकदाच नोंदवा. RERA-प्रमाणित नामांकित विकासकांकडून थेट JV, JDA, पुनर्विकास किंवा खरेदीच्या ऑफर्स मिळवा — विना मध्यस्थ गोंधळ.',
       exploreButton: 'विश्वसनीय विकासक शोधा',
       submitLandButton: 'जमीन दाखल करा / ऑफर्स मिळवा',
       pillar1Title: 'जमीन मालकांसाठी',
@@ -302,9 +350,33 @@ export const translations: Record<Language, TranslationDictionary> = {
       pillar3Desc:
         'कायदेशीर पडताळणी झालेले, निर्वेध आणि स्वच्छ टायटल (७/१२ फेरफार) असलेले भूखंड थेट जमीन मालकांकडून विनाअडथळा मिळवा.',
       pillar3Tag: 'तपासणी झालेले कायदेशीर भूखंड',
-      verifiedDevTitle: 'मान्यताप्राप्त रिअल इस्टेट विकासक',
+      howItWorksBadge: 'सोपी ३-टप्प्यांची प्रक्रिया',
+      howItWorksTitle: 'प्रक्रिया कशी काम करते?',
+      howItWorksSubtitle: 'जमिनीची माहिती भरण्यापासून ते थेट बिल्डर्सच्या ऑफर्स मिळवण्यापर्यंत.',
+      howStep1Title: 'जमिनीचा तपशील भरा',
+      howStep1Desc: 'फक्त २ मिनिटांत स्थान, क्षेत्रफळ आणि व्यवहाराचा प्रकार (JV, JDA किंवा थेट विक्री) नोंदवा.',
+      howStep2Title: 'पडताळणी व जुळवणी',
+      howStep2Desc: 'आम्ही प्राथमिक माहिती तपासून तुमची जमीन तुमच्या भागातील तपासलेल्या बिल्डर्सपर्यंत थेट पोहोचवतो.',
+      howStep3Title: 'थेट ऑफर्स मिळवा',
+      howStep3Desc: 'मध्यस्थांशिवाय थेट बिल्डर निर्णयकर्त्यांशी चर्चा करून व्यवहार पूर्ण करा.',
+      trust1Title: 'थेट JV व JDA',
+      trust1Subtitle: 'विकास भागीदारी करार',
+      trust2Title: '१००% प्रमाणित',
+      trust2Subtitle: 'RERA नोंदणीकृत विकासक',
+      trust3Title: 'क्लियर टायटल',
+      trust3Subtitle: 'मालक व एजंट भूखंड',
+      trust4Title: 'मध्यस्थांशिवाय व्यवहार',
+      trust4Subtitle: 'थेट विकासक संपर्क',
+      verifiedDevBadge: 'टियर-१ बिल्डर भागीदार',
+      verifiedDevTitle: 'विश्वसनीय रिअल इस्टेट विकासक',
       verifiedDevSubtitle:
-        'विविध शहरांमधील नामांकित विकासकांचे प्रकल्प, RERA नोंदणी क्रमांक, अनुभव आणि काम पाहा.',
+        'कोणत्याही विकासकाचे पूर्ण झालेले प्रकल्प, सध्या सुरू असलेले बांधकाम आणि RERA प्रमाणपत्रे तपासण्यासाठी निवडा.',
+      expLabel: 'अनुभव:',
+      yearsSuffix: '+ वर्षे',
+      portfolioLabel: 'प्रकल्प:',
+      projectsSuffix: 'प्रकल्प',
+      happyCustLabel: 'समाधानी ग्राहक:',
+      exploreProjectsBtn: 'प्रकल्प पहा',
       searchPlaceholder: 'विकासकाचे नाव, RERA क्रमांक किंवा शहरावरून शोधा...',
       allCities: 'सर्व शहरे',
       allExpertise: 'सर्व कौशल्ये',
