@@ -5,14 +5,14 @@ import {
   DollarSign,
   CheckCircle2,
   ExternalLink,
+  Building,
   Briefcase,
   Percent,
   Save,
   User,
   Phone,
   Mail,
-  LandPlot,
-  Navigation
+  LandPlot
 } from 'lucide-react';
 import {
   AreaUnit,
@@ -42,13 +42,19 @@ const PLOT_FACINGS = [
   'East',
   'South',
   'West',
+  'North-East',
+  'North-West',
+  'South-East',
+  'South-West',
   'North-East Corner',
   'North-West Corner',
   'South-East Corner',
   'South-West Corner',
   '2-Side Open',
   '3-Side Open',
-  '4-Side Open / Island Plot'
+  '4-Side Open / Island Plot',
+  'Main Road / Highway Facing',
+  'Park / Garden Facing'
 ];
 
 function extractCoordinatesFromUrl(url: string): { latitude?: number; longitude?: number } {
@@ -90,6 +96,7 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
   const [isFetchingInitial, setIsFetchingInitial] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [submittedParcel, setSubmittedParcel] = useState<LandParcelResponse | null>(null);
+  const [areaInput, setAreaInput] = useState('');
 
   const [formData, setFormData] = useState<LandParcelPayload>({
     contactName: session?.name || '',
@@ -119,7 +126,10 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
     expectedPrice: undefined,
     pricePerUnit: undefined,
     isPriceNegotiable: true,
-    expectedRevenueSharePercentage: 45
+    expectedRevenueSharePercentage: 45,
+    expectedSecurityDeposit: undefined,
+    expectedRent: undefined,
+    shiftingCharges: undefined
   });
 
   const isAgent = formData.userType === 'AGENT';
@@ -159,8 +169,12 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
             expectedPrice: data.expectedPrice ?? undefined,
             pricePerUnit: data.pricePerUnit ?? undefined,
             isPriceNegotiable: data.isPriceNegotiable ?? true,
-            expectedRevenueSharePercentage: data.expectedRevenueSharePercentage ?? 45
+            expectedRevenueSharePercentage: data.expectedRevenueSharePercentage ?? 45,
+            expectedSecurityDeposit: data.expectedSecurityDeposit ?? undefined,
+            expectedRent: data.expectedRent ?? undefined,
+            shiftingCharges: data.shiftingCharges ?? undefined
           });
+          setAreaInput(data.totalArea ? String(data.totalArea) : '');
         })
         .catch(err => {
           showToast('error', 'Failed to load land details', err.message);
@@ -249,7 +263,7 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
       return false;
     }
     if (
-      (formData.dealType === 'JOINT_DEVELOPMENT' || formData.dealType === 'JOINT_VENTURE') &&
+      (formData.dealType === 'JOINT_VENTURE' || formData.dealType === 'REDEVELOPMENT') &&
       formData.expectedRevenueSharePercentage !== undefined &&
       (formData.expectedRevenueSharePercentage < 0 || formData.expectedRevenueSharePercentage > 100)
     ) {
@@ -264,6 +278,10 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
     e.stopPropagation();
 
     if (!validateAll()) return;
+
+    const isJV = formData.dealType === 'JOINT_VENTURE';
+    const isOutright = formData.dealType === 'OUTRIGHT_SALE';
+    const isRedevelopment = formData.dealType === 'REDEVELOPMENT';
 
     const payload: LandParcelPayload = {
       contactName: formData.contactName.trim(),
@@ -290,13 +308,30 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
       zoning: formData.zoning,
       dealType: formData.dealType,
 
-      expectedPrice: formData.expectedPrice !== undefined && formData.expectedPrice > 0 ? Number(formData.expectedPrice) : undefined,
-      pricePerUnit: formData.pricePerUnit !== undefined && formData.pricePerUnit > 0 ? Number(formData.pricePerUnit) : undefined,
+      expectedPrice:
+        isOutright && formData.expectedPrice !== undefined && formData.expectedPrice > 0
+          ? Number(formData.expectedPrice)
+          : undefined,
+      pricePerUnit:
+        isOutright && formData.pricePerUnit !== undefined && formData.pricePerUnit > 0
+          ? Number(formData.pricePerUnit)
+          : undefined,
       isPriceNegotiable: formData.isPriceNegotiable ?? true,
       expectedRevenueSharePercentage:
-        (formData.dealType === 'JOINT_DEVELOPMENT' || formData.dealType === 'JOINT_VENTURE') &&
-        formData.expectedRevenueSharePercentage !== undefined
+        (isJV || isRedevelopment) && formData.expectedRevenueSharePercentage !== undefined
           ? Number(formData.expectedRevenueSharePercentage)
+          : undefined,
+      expectedSecurityDeposit:
+        isJV && formData.expectedSecurityDeposit !== undefined && formData.expectedSecurityDeposit > 0
+          ? Number(formData.expectedSecurityDeposit)
+          : undefined,
+      expectedRent:
+        isRedevelopment && formData.expectedRent !== undefined && formData.expectedRent > 0
+          ? Number(formData.expectedRent)
+          : undefined,
+      shiftingCharges:
+        isRedevelopment && formData.shiftingCharges !== undefined && formData.shiftingCharges > 0
+          ? Number(formData.shiftingCharges)
           : undefined
     };
 
@@ -415,14 +450,14 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
                 {language === 'mr' ? 'संपर्क व्यक्तीचे नाव' : 'Contact Name'} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
+                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   required
                   value={formData.contactName}
                   onChange={e => setFormData({ ...formData, contactName: e.target.value })}
-                  placeholder="e.g. Ramesh Patil"
-                  className="w-full pl-8.5 pr-3 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-medium"
+                  placeholder={language === 'mr' ? 'तुमचे पूर्ण नाव लिहा' : 'Enter your full name'}
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-medium"
                 />
               </div>
             </div>
@@ -432,14 +467,14 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
                 {language === 'mr' ? 'फोन / व्हॉट्सअॅप नंबर' : 'Contact Phone'} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
+                <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="tel"
                   required
                   value={formData.contactPhone}
                   onChange={e => setFormData({ ...formData, contactPhone: e.target.value.replace(/[^0-9+\-\s]/g, '') })}
-                  placeholder="+91 9876543210"
-                  className="w-full pl-8.5 pr-3 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-mono font-medium"
+                  placeholder={language === 'mr' ? '१० अंकी मोबाईल नंबर लिहा' : 'Enter 10-digit mobile number'}
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-mono font-medium"
                 />
               </div>
             </div>
@@ -449,13 +484,13 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
                 {language === 'mr' ? 'ईमेल (पर्यायी)' : 'Contact Email'}
               </label>
               <div className="relative">
-                <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="email"
                   value={formData.contactEmail || ''}
                   onChange={e => setFormData({ ...formData, contactEmail: e.target.value })}
-                  placeholder="ramesh@example.com"
-                  className="w-full pl-8.5 pr-3 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-medium"
+                  placeholder={language === 'mr' ? 'तुमचा ईमेल पत्ता' : 'name@company.com'}
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-medium"
                 />
               </div>
             </div>
@@ -585,62 +620,30 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
             </div>
           </div>
 
-          {/* Google Maps Link + Lat/Long */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
-                <span>{t.form.googleMaps}</span>
-                {formData.locationUrl && (
-                  <a
-                    href={formData.locationUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] text-emerald-600 hover:text-emerald-700 flex items-center gap-1 font-semibold"
-                  >
-                    <ExternalLink className="w-3 h-3" />
-                    <span>{language === 'mr' ? 'लिंक तपासा' : 'Test Link'}</span>
-                  </a>
-                )}
-              </label>
-              <div className="relative">
-                <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
-                <input
-                  type="url"
-                  value={formData.locationUrl || ''}
-                  onChange={e => handleLocationUrlChange(e.target.value)}
-                  placeholder="https://maps.google.com/?q=18.5913,73.7389"
-                  className="w-full pl-8.5 pr-3 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-mono"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
-                <Navigation className="w-3 h-3 text-slate-400" />
-                <span>Latitude</span>
-              </label>
+          {/* Google Maps Location Link */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
+              <span>{t.form.googleMaps}</span>
+              {formData.locationUrl && (
+                <a
+                  href={formData.locationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] text-emerald-600 hover:text-emerald-700 flex items-center gap-1 font-semibold"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  <span>{language === 'mr' ? 'लिंक तपासा' : 'Test Link'}</span>
+                </a>
+              )}
+            </label>
+            <div className="relative">
+              <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
-                type="number"
-                step="any"
-                value={formData.latitude ?? ''}
-                onChange={e => setFormData({ ...formData, latitude: e.target.value ? parseFloat(e.target.value) : undefined })}
-                placeholder="18.5913"
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
-                <Navigation className="w-3 h-3 text-slate-400" />
-                <span>Longitude</span>
-              </label>
-              <input
-                type="number"
-                step="any"
-                value={formData.longitude ?? ''}
-                onChange={e => setFormData({ ...formData, longitude: e.target.value ? parseFloat(e.target.value) : undefined })}
-                placeholder="73.7389"
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-mono"
+                type="url"
+                value={formData.locationUrl || ''}
+                onChange={e => handleLocationUrlChange(e.target.value)}
+                placeholder={language === 'mr' ? 'गुगल मॅप्स लिंक येथे पेस्ट करा' : 'Paste Google Maps location link'}
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-mono"
               />
             </div>
           </div>
@@ -666,13 +669,18 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
                 {t.form.totalArea} <span className="text-rose-500">*</span>
               </label>
               <input
-                type="number"
-                step="0.01"
-                min="0.01"
+                type="text"
+                inputMode="decimal"
                 required
-                value={formData.totalArea || ''}
-                onChange={e => handleAreaChange(parseFloat(e.target.value) || 0)}
-                placeholder="5.00"
+                value={areaInput}
+                onChange={e => {
+                  const raw = e.target.value;
+                  if (raw === '' || /^\d*\.?\d*$/.test(raw)) {
+                    setAreaInput(raw);
+                    handleAreaChange(parseFloat(raw) || 0);
+                  }
+                }}
+                placeholder="e.g. 5.00"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-mono font-medium"
               />
             </div>
@@ -699,8 +707,8 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
               </label>
               <input
                 type="number"
-                step="1"
                 min="0"
+                onWheel={e => e.currentTarget.blur()}
                 value={formData.roadWidthFeet ?? ''}
                 onChange={e => setFormData({ ...formData, roadWidthFeet: e.target.value ? parseFloat(e.target.value) : undefined })}
                 placeholder="e.g. 60"
@@ -712,17 +720,18 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 {t.form.plotFacing}
               </label>
-              <input
-                type="text"
-                list="plot-facings"
-                value={formData.plotFacing || ''}
+              <select
+                value={formData.plotFacing || 'East'}
                 onChange={e => setFormData({ ...formData, plotFacing: e.target.value })}
-                placeholder="e.g. East"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-medium"
-              />
-              <datalist id="plot-facings">
-                {PLOT_FACINGS.map(f => <option key={f} value={f} />)}
-              </datalist>
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all font-medium cursor-pointer"
+              >
+                {PLOT_FACINGS.map(f => (
+                  <option key={f} value={f}>{f}</option>
+                ))}
+                {formData.plotFacing && !PLOT_FACINGS.includes(formData.plotFacing) && (
+                  <option value={formData.plotFacing}>{formData.plotFacing}</option>
+                )}
+              </select>
             </div>
           </div>
 
@@ -767,10 +776,9 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
             <label className="block text-xs font-bold text-slate-700 mb-2">
               {t.form.dealStructure} <span className="text-rose-500">*</span>
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {[
                 { id: 'JOINT_VENTURE', title: t.form.dealJvTitle, desc: t.form.dealJvDesc },
-                { id: 'JOINT_DEVELOPMENT', title: t.form.dealJdaTitle, desc: t.form.dealJdaDesc },
                 { id: 'OUTRIGHT_SALE', title: t.form.dealOutrightTitle, desc: t.form.dealOutrightDesc },
                 { id: 'REDEVELOPMENT', title: t.form.dealRedevTitle, desc: t.form.dealRedevDesc }
               ].map(option => (
@@ -785,7 +793,7 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">{option.title}</span>
-                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
                       formData.dealType === option.id
                         ? 'border-emerald-600 bg-emerald-600'
                         : 'border-slate-300'
@@ -799,26 +807,182 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
             </div>
           </div>
 
-          {(formData.dealType === 'JOINT_DEVELOPMENT' || formData.dealType === 'JOINT_VENTURE') && (
-            <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-                  <Percent className="w-3.5 h-3.5 text-emerald-700" />
-                  <span>{t.form.revenueShare}</span>
+          {/* JOINT VENTURE (JV) TERMS: Revenue Share % + Expected Security Deposit */}
+          {formData.dealType === 'JOINT_VENTURE' && (
+            <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                    <Percent className="w-3.5 h-3.5 text-emerald-700" />
+                    <span>{t.form.revenueShare}</span>
+                  </label>
+                  <div className="text-sm font-extrabold text-emerald-700 font-mono bg-white px-2.5 py-0.5 rounded-lg border border-emerald-300">
+                    {formData.expectedRevenueSharePercentage ?? 45}%
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  min="10"
+                  max="80"
+                  step="0.5"
+                  value={formData.expectedRevenueSharePercentage ?? 45}
+                  onChange={e => setFormData({ ...formData, expectedRevenueSharePercentage: parseFloat(e.target.value) })}
+                  className="w-full accent-emerald-600 cursor-pointer"
+                />
+              </div>
+
+              <div className="pt-3 border-t border-emerald-200/70">
+                <label className="block text-xs font-bold text-slate-800 mb-1">
+                  {t.form.securityDeposit}
                 </label>
-                <div className="text-sm font-extrabold text-emerald-700 font-mono bg-white px-2.5 py-0.5 rounded-lg border border-emerald-300">
-                  {formData.expectedRevenueSharePercentage ?? 45}%
+                <input
+                  type="number"
+                  step="50000"
+                  min="0"
+                  value={formData.expectedSecurityDeposit ?? ''}
+                  onChange={e => setFormData({ ...formData, expectedSecurityDeposit: e.target.value ? parseFloat(e.target.value) : undefined })}
+                  placeholder={language === 'mr' ? 'अपेक्षित अनामत रक्कम (₹)' : 'Enter expected security deposit (₹)'}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 transition-all font-mono font-medium"
+                />
+                {formData.expectedSecurityDeposit ? (
+                  <div className="mt-1.5 flex items-center gap-2 text-xs">
+                    <span className="font-bold text-emerald-700 font-mono bg-white px-2 py-0.5 rounded border border-emerald-200">
+                      {formatIndianCurrency(formData.expectedSecurityDeposit)}
+                    </span>
+                    <span className="text-slate-500 text-[11px] font-mono">
+                      ({formatIndianCurrencyFull(formData.expectedSecurityDeposit)})
+                    </span>
+                  </div>
+                ) : null}
+                <p className="text-[10px] text-slate-500 mt-1">
+                  {t.form.securityDepositDesc}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* OUTRIGHT SALE TERMS: Expected Price & Price Per Unit */}
+          {formData.dealType === 'OUTRIGHT_SALE' && (
+            <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-1">
+                    {t.form.totalPrice}
+                  </label>
+                  <input
+                    type="number"
+                    step="100000"
+                    min="0"
+                    value={formData.expectedPrice ?? ''}
+                    onChange={e => handlePriceChange(e.target.value ? parseFloat(e.target.value) : undefined)}
+                    placeholder={language === 'mr' ? 'अपेक्षित एकूण किंमत (₹)' : 'Enter expected total price (₹)'}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 transition-all font-mono font-medium"
+                  />
+                  {formData.expectedPrice ? (
+                    <div className="mt-1.5 flex items-center gap-2 text-xs">
+                      <span className="font-bold text-emerald-700 font-mono bg-white px-2 py-0.5 rounded border border-emerald-200">
+                        {formatIndianCurrency(formData.expectedPrice)}
+                      </span>
+                      <span className="text-slate-500 text-[11px] font-mono">
+                        ({formatIndianCurrencyFull(formData.expectedPrice)})
+                      </span>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-1">
+                    {t.form.pricePerUnit} {getAreaUnitLabel(formData.areaUnit)}
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.pricePerUnit ?? ''}
+                    onChange={e => setFormData({ ...formData, pricePerUnit: e.target.value ? parseFloat(e.target.value) : undefined })}
+                    placeholder={language === 'mr' ? 'स्वयंचलित दर किंवा स्वतः भरा' : 'Auto-calculated or enter rate'}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-600 transition-all font-mono font-medium"
+                  />
+                  {formData.pricePerUnit ? (
+                    <div className="mt-1.5 text-xs text-slate-600 font-mono">
+                      ≈ {formatIndianCurrency(formData.pricePerUnit)} / {getAreaUnitLabel(formData.areaUnit)}
+                    </div>
+                  ) : null}
                 </div>
               </div>
-              <input
-                type="range"
-                min="10"
-                max="80"
-                step="0.5"
-                value={formData.expectedRevenueSharePercentage ?? 45}
-                onChange={e => setFormData({ ...formData, expectedRevenueSharePercentage: parseFloat(e.target.value) })}
-                className="w-full accent-emerald-600 cursor-pointer"
-              />
+            </div>
+          )}
+
+          {/* REDEVELOPMENT TERMS: Rent, Accommodation/Shifting Charges, Revenue Share % */}
+          {formData.dealType === 'REDEVELOPMENT' && (
+            <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-4">
+              <div className="flex items-center gap-2 text-xs font-bold text-indigo-950">
+                <Building className="w-4 h-4 text-indigo-700" />
+                <span>{t.form.redevelopmentHeader}</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-1">
+                    {t.form.expectedRent}
+                  </label>
+                  <input
+                    type="number"
+                    step="1000"
+                    min="0"
+                    value={formData.expectedRent ?? ''}
+                    onChange={e => setFormData({ ...formData, expectedRent: e.target.value ? parseFloat(e.target.value) : undefined })}
+                    placeholder={language === 'mr' ? 'मासिक घरभाडे (₹)' : 'Enter monthly rent (₹)'}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-600 font-mono"
+                  />
+                  {formData.expectedRent ? (
+                    <div className="mt-1.5 text-xs font-bold text-indigo-700 font-mono">
+                      {formatIndianCurrency(formData.expectedRent)} / mo
+                    </div>
+                  ) : null}
+                  <p className="text-[10px] text-slate-500 mt-1">{t.form.expectedRentDesc}</p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-1">
+                    {t.form.shiftingCharges}
+                  </label>
+                  <input
+                    type="number"
+                    step="5000"
+                    min="0"
+                    value={formData.shiftingCharges ?? ''}
+                    onChange={e => setFormData({ ...formData, shiftingCharges: e.target.value ? parseFloat(e.target.value) : undefined })}
+                    placeholder={language === 'mr' ? 'निवास / स्थलांतर खर्च (₹)' : 'Enter accommodation / shifting charges (₹)'}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-indigo-600 font-mono"
+                  />
+                  {formData.shiftingCharges ? (
+                    <div className="mt-1.5 text-xs font-bold text-indigo-700 font-mono">
+                      {formatIndianCurrency(formData.shiftingCharges)}
+                    </div>
+                  ) : null}
+                  <p className="text-[10px] text-slate-500 mt-1">{t.form.shiftingChargesDesc}</p>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-indigo-200/70">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
+                    <Percent className="w-3.5 h-3.5 text-indigo-700" />
+                    <span>{t.form.revenueShare}</span>
+                  </label>
+                  <div className="text-sm font-extrabold text-indigo-700 font-mono bg-white px-2.5 py-0.5 rounded-lg border border-indigo-300">
+                    {formData.expectedRevenueSharePercentage ?? 45}%
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  min="10"
+                  max="80"
+                  step="0.5"
+                  value={formData.expectedRevenueSharePercentage ?? 45}
+                  onChange={e => setFormData({ ...formData, expectedRevenueSharePercentage: parseFloat(e.target.value) })}
+                  className="w-full accent-indigo-600 cursor-pointer"
+                />
+              </div>
             </div>
           )}
 
