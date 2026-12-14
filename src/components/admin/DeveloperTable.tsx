@@ -4,7 +4,6 @@ import { VerificationBadge } from '../common/Badge';
 import {
   Plus,
   Search,
-  Filter,
   Eye,
   FolderPlus,
   Edit,
@@ -54,34 +53,31 @@ export const DeveloperTable: React.FC<DeveloperTableProps> = ({
   return (
     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
       {/* Table Header Controls */}
-      <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         {/* Left: Search & Filter */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 max-w-2xl">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 max-w-2xl">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search developers by name, RERA, city..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
             />
           </div>
 
           {/* Status Filter Dropdown */}
-          <div className="flex items-center gap-2">
-            <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <select
-              value={statusFilter}
-              onChange={e => onStatusFilterChange(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-emerald-600 font-bold"
-            >
-              <option value="ALL">Status: All Developers</option>
-              <option value="APPROVED">Status: APPROVED</option>
-              <option value="PENDING">Status: PENDING</option>
-              <option value="REJECTED">Status: REJECTED</option>
-            </select>
-          </div>
+          <select
+            value={statusFilter}
+            onChange={e => onStatusFilterChange(e.target.value)}
+            className="w-full sm:w-auto px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-emerald-600 font-bold cursor-pointer"
+          >
+            <option value="ALL">Status: All Developers</option>
+            <option value="APPROVED">Status: APPROVED</option>
+            <option value="PENDING">Status: PENDING</option>
+            <option value="REJECTED">Status: REJECTED</option>
+          </select>
         </div>
 
         {/* Top Button: + Add New Developer */}

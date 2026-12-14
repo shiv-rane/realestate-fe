@@ -10,7 +10,6 @@ import {
 } from '../../utils/formatters';
 import {
   Search,
-  Filter,
   MapPin,
   ExternalLink,
   Eye,
@@ -71,27 +70,26 @@ export const LandParcelsTable: React.FC<LandParcelsTableProps> = ({
   return (
     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
       {/* Table Header Controls */}
-      <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* Left: Search & Filters */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 max-w-3xl">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-3xl">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search by title, city, sector, survey number, agency..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
+              placeholder="Search by title, city, sector, survey number..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
             />
           </div>
 
-          {/* Status Filter */}
-          <div className="flex items-center gap-2">
-            <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          {/* Filter Dropdowns: Equal 2-column grid on mobile, inline on sm+ */}
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 shrink-0">
             <select
               value={statusFilter}
               onChange={e => onStatusFilterChange(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-emerald-600 font-bold"
+              className="w-full sm:w-auto px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-emerald-600 font-bold cursor-pointer truncate"
             >
               <option value="ALL">Status: All Parcels</option>
               <option value="PENDING_REVIEW">Status: PENDING REVIEW</option>
@@ -99,27 +97,27 @@ export const LandParcelsTable: React.FC<LandParcelsTableProps> = ({
               <option value="IN_DISCUSSION">Status: IN DISCUSSION</option>
               <option value="REJECTED">Status: REJECTED</option>
             </select>
-          </div>
 
-          {/* Deal Type Filter */}
-          <div className="flex items-center gap-2">
             <select
               value={dealTypeFilter}
               onChange={e => setDealTypeFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-emerald-600 font-bold"
+              className="w-full sm:w-auto px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-emerald-600 font-bold cursor-pointer truncate"
             >
               <option value="ALL">Deal: All Deal Types</option>
-              <option value="JOINT_DEVELOPMENT">Joint Development (JDA)</option>
               <option value="JOINT_VENTURE">Joint Venture (JV)</option>
               <option value="OUTRIGHT_SALE">Outright Sale</option>
               <option value="REDEVELOPMENT">Redevelopment</option>
+              <option value="JOINT_DEVELOPMENT">Joint Development (JDA)</option>
             </select>
           </div>
         </div>
 
         {/* Right: Record count */}
-        <div className="text-xs font-semibold text-slate-500 self-center sm:self-auto">
-          Showing <span className="font-extrabold text-slate-900">{filtered.length}</span> of {parcels.length} Submissions
+        <div className="flex items-center justify-between lg:justify-end pt-1 lg:pt-0 text-xs font-semibold text-slate-500 shrink-0">
+          <span className="lg:hidden text-[11px] uppercase tracking-wider text-slate-400 font-bold">Records</span>
+          <span>
+            Showing <span className="font-extrabold text-slate-900">{filtered.length}</span> of {parcels.length} Submissions
+          </span>
         </div>
       </div>
 
