@@ -740,12 +740,14 @@ export const LandSubmitForm: React.FC<LandSubmitFormProps> = ({
               {t.form.zoning} <span className="text-rose-500">*</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              {(['RESIDENTIAL', 'COMMERCIAL', 'INDUSTRIAL', 'AGRICULTURAL', 'PROPOSED'] as ZoningCategory[]).map(cat => (
+              {(['RESIDENTIAL', 'COMMERCIAL', 'INDUSTRIAL', 'AGRICULTURAL', 'PROPOSED'] as ZoningCategory[]).map((cat, idx) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setFormData({ ...formData, zoning: cat })}
                   className={`py-2 px-2.5 rounded-xl border text-center transition-all cursor-pointer text-xs font-bold ${
+                    idx === 4 ? 'col-span-2 sm:col-span-1' : ''
+                  } ${
                     formData.zoning === cat
                       ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                       : 'bg-slate-50/80 text-slate-700 border-slate-200 hover:bg-slate-100'
