@@ -1,18 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Developer } from '../../types';
-import { VerificationBadge, ExpertiseBadge } from '../common/Badge';
 import { Modal } from '../common/Modal';
 import { LandSubmitForm } from '../lands/LandSubmitForm';
+import { DeveloperDetailModal, CardOriginRect } from './DeveloperDetailModal';
+import { getDeveloperLogoUrl, getDeveloperInitials } from '../../utils/developerLogo';
 import { useLanguage } from '../../context/LanguageContext';
 import {
   Building2,
-  MapPin,
   ArrowRight,
   ShieldCheck,
   Search,
   Filter,
-  Award,
-  Users,
   LandPlot,
   Briefcase,
   CheckCircle2,
@@ -24,7 +22,7 @@ import {
 
 interface PublicDirectoryProps {
   developers: Developer[];
-  onSelectDeveloper: (id: string) => void;
+  onSelectDeveloper?: (id: string) => void;
   onSubmitLand?: () => void;
   dashboardLabel?: string;
   onNavigateToDashboard?: () => void;
@@ -33,9 +31,29 @@ interface PublicDirectoryProps {
 const POPUP_SEEN_KEY = 'bhoomisetu_land_popup_seen';
 const LAND_SUBMITTED_KEY = 'bhoomisetu_land_submitted';
 
+function getDeveloperCardWidthClass(totalCount: number): string {
+  if (totalCount === 1) {
+    return 'w-full max-w-[280px]';
+  }
+  if (totalCount === 2) {
+    return 'w-[calc(50%-0.5rem)] sm:w-[270px]';
+  }
+  if (totalCount === 3) {
+    return 'w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.9rem)] max-w-[300px]';
+  }
+  if (totalCount === 5) {
+    // 5 in 1 clean row on PC (xl), 3+2 centered on tablet (sm/lg), 2-col centered on mobile
+    return 'w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.9rem)] xl:w-[calc(20%-1.25rem)]';
+  }
+  if (totalCount % 3 === 0 || totalCount % 4 === 1) {
+    // Balanced 3-column rows so an orphan 1 card never hangs alone underneath
+    return 'w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.9rem)] lg:w-[calc(33.333%-1.05rem)] max-w-[340px]';
+  }
+  return 'w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.9rem)] lg:w-[calc(25%-1.15rem)]';
+}
+
 export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
   developers,
-  onSelectDeveloper,
   onSubmitLand,
   dashboardLabel,
   onNavigateToDashboard
@@ -45,6 +63,25 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
   const [cityFilter, setCityFilter] = useState('ALL');
   const [expertiseFilter, setExpertiseFilter] = useState('ALL');
   const [landModalOpen, setLandModalOpen] = useState(false);
+
+  // Developer Detail Pop-up state with clicked card origin rect for animation
+  const [activeDevModal, setActiveDevModal] = useState<Developer | null>(null);
+  const [cardOriginRect, setCardOriginRect] = useState<CardOriginRect | null>(null);
+
+  const handleOpenDevFromCard = (dev: Developer, cardElement: HTMLElement | null) => {
+    if (cardElement) {
+      const rect = cardElement.getBoundingClientRect();
+      setCardOriginRect({
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height
+      });
+    } else {
+      setCardOriginRect(null);
+    }
+    setActiveDevModal(dev);
+  };
 
   // Trigger pop-up automatically after 30 seconds on page (once per session)
   useEffect(() => {
@@ -364,85 +401,53 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
           </div>
         </div>
 
-        {/* Developers Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {/* Developers Cards Grid (Responsive centered flex-wrap so 5 cards or any count stays balanced) */}
+        <div className="flex flex-wrap justify-center gap-4 sm:gap-5 lg:gap-6">
           {filtered.map(dev => {
-            const projectCount = dev.projects ? dev.projects.length : 0;
+            const logoUrl = getDeveloperLogoUrl(dev);
+            const widthClass = getDeveloperCardWidthClass(filtered.length);
             return (
               <div
                 key={dev.id}
-                className="group rounded-2xl bg-white border border-slate-200 hover:border-emerald-500/60 p-5 flex flex-col justify-between transition-all duration-200 shadow-sm hover:shadow-xl"
+                onClick={e => handleOpenDevFromCard(dev, e.currentTarget)}
+                className={`${widthClass} group rounded-2xl bg-white border border-slate-200 hover:border-emerald-500/60 p-5 sm:p-6 flex flex-col items-center justify-between text-center transition-all duration-200 shadow-sm hover:shadow-xl hover:-translate-y-1 cursor-pointer`}
               >
-                <div>
-                  {/* Top Header: Badge & Established */}
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <VerificationBadge status={dev.verificationStatus} />
-                    <span className="text-[11px] font-mono text-slate-500 font-bold">
-                      Est. {dev.establishedYear}
-                    </span>
+                {/* Logo + Developer Name */}
+                <div className="w-full flex flex-col items-center">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-50 border border-slate-100 group-hover:border-emerald-200 p-3 flex items-center justify-center mb-4 transition-colors overflow-hidden">
+                    {logoUrl ? (
+                      <img
+                        src={logoUrl}
+                        alt={`${dev.name} logo`}
+                        className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="text-xl font-black text-emerald-700 tracking-tight">
+                        {getDeveloperInitials(dev.name)}
+                      </span>
+                    )}
                   </div>
 
-                  {/* Company Name */}
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-emerald-700 transition-colors tracking-tight line-clamp-1">
+                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors tracking-tight line-clamp-2 min-h-[2.5rem] flex items-center justify-center">
                     {dev.name}
                   </h3>
-
-                  <p className="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">
-                    {dev.description}
-                  </p>
-
-                  {/* Key Metrics Strip */}
-                  <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500 flex items-center gap-1">
-                        <Award className="w-3.5 h-3.5 text-amber-500" />
-                        {t.hero.expLabel}
-                      </span>
-                      <span className="font-bold text-slate-800">{dev.yearsOfExperience}{t.hero.yearsSuffix}</span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500 flex items-center gap-1">
-                        <Building2 className="w-3.5 h-3.5 text-emerald-600" />
-                        {t.hero.portfolioLabel}
-                      </span>
-                      <span className="font-bold text-emerald-700">{projectCount} {t.hero.projectsSuffix}</span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500 flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5 text-blue-500" />
-                        {t.hero.happyCustLabel}
-                      </span>
-                      <span className="font-semibold text-slate-700">{dev.happyCustomersCount}</span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-xs text-slate-600 pt-1">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span className="truncate">{dev.operatingCities.join(', ')}</span>
-                    </div>
-                  </div>
-
-                  {/* Expertise Tags */}
-                  <div className="flex flex-wrap gap-1.5 mt-3">
-                    {dev.coreExpertise.slice(0, 3).map((exp, idx) => (
-                      <ExpertiseBadge key={idx} expertise={exp} />
-                    ))}
-                  </div>
                 </div>
 
-                {/* Primary Card Button: EXPLORE PROJECTS */}
-                <div className="mt-5 pt-3 border-t border-slate-100">
+                {/* Primary Card Button: EXPLORE DEVELOPER */}
+                <div className="w-full mt-4 pt-3.5 border-t border-slate-100">
                   <button
-                    onClick={() => onSelectDeveloper(dev.id)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold tracking-wide transition-all shadow-sm flex items-center justify-center gap-2 group-hover:bg-emerald-600"
+                    type="button"
+                    onClick={e => {
+                      e.stopPropagation();
+                      const cardEl = e.currentTarget.closest('.group') as HTMLElement | null;
+                      handleOpenDevFromCard(dev, cardEl);
+                    }}
+                    className="w-full py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-emerald-600 group-hover:bg-emerald-600 text-white text-xs font-bold tracking-wide transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <span>{t.hero.exploreProjectsBtn}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    <span className="truncate">{t.hero.exploreDevBtn}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0 group-hover:translate-x-1 transition-transform" />
                   </button>
-                  <p className="text-[10px] font-mono text-slate-400 text-center mt-2 truncate">
-                    RERA: {dev.reraNumber}
-                  </p>
                 </div>
               </div>
             );
@@ -490,6 +495,15 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
           onCancel={handleCloseLandModal}
         />
       </Modal>
+      {/* 4. CARD-ORIGIN DEVELOPER DETAIL & PROJECTS POP-UP */}
+      <DeveloperDetailModal
+        developer={activeDevModal}
+        originRect={cardOriginRect}
+        onClose={() => {
+          setActiveDevModal(null);
+          setCardOriginRect(null);
+        }}
+      />
     </div>
   );
 };

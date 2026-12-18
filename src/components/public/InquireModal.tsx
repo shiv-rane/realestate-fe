@@ -62,6 +62,7 @@ export const InquireModal: React.FC<InquireModalProps> = ({
       title="Developer Direct Inquiry"
       subtitle={`Connect directly with ${developer.name} sales & alliance desk`}
       maxWidth="lg"
+      zIndexClass="z-[60]"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Scoped Project Banner if opened from specific project card */}

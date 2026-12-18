@@ -4,6 +4,7 @@ import { publicApi } from '../../services/api';
 import { ProjectCard } from './ProjectCard';
 import { InquireModal } from './InquireModal';
 import { VerificationBadge, ExpertiseBadge } from '../common/Badge';
+import { getDeveloperLogoUrl, getDeveloperInitials } from '../../utils/developerLogo';
 import {
   ExternalLink,
   MessageSquare,
@@ -177,14 +178,29 @@ export const PublicProfile: React.FC<PublicProfileProps> = ({
                 </span>
               </div>
 
-              {/* Company Title */}
-              <div>
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                  {developer.name}
-                </h1>
-                <p className="text-slate-600 text-sm sm:text-base mt-2 line-clamp-2 leading-relaxed font-normal">
-                  {developer.description}
-                </p>
+              {/* Company Title & Logo */}
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-slate-200 shadow-sm p-2.5 flex items-center justify-center shrink-0 overflow-hidden">
+                  {getDeveloperLogoUrl(developer) ? (
+                    <img
+                      src={getDeveloperLogoUrl(developer)!}
+                      alt={`${developer.name} logo`}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <span className="text-xl font-black text-emerald-700">
+                      {getDeveloperInitials(developer.name)}
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                    {developer.name}
+                  </h1>
+                  <p className="text-slate-600 text-sm sm:text-base mt-2 line-clamp-2 leading-relaxed font-normal">
+                    {developer.description}
+                  </p>
+                </div>
               </div>
 
               {/* Operating Cities Pill Tags */}

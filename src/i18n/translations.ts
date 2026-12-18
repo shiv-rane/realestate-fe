@@ -59,6 +59,7 @@ export interface TranslationDictionary {
     projectsSuffix: string;
     happyCustLabel: string;
     exploreProjectsBtn: string;
+    exploreDevBtn: string;
     searchPlaceholder: string;
     allCities: string;
     allExpertise: string;
@@ -219,6 +220,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       projectsSuffix: 'Projects',
       happyCustLabel: 'Happy Customers:',
       exploreProjectsBtn: 'Explore Projects',
+      exploreDevBtn: 'Explore Developer',
       searchPlaceholder: 'Search developer by name, RERA, or city...',
       allCities: 'All Cities',
       allExpertise: 'All Expertise',
@@ -377,6 +379,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       projectsSuffix: 'प्रकल्प',
       happyCustLabel: 'समाधानी ग्राहक:',
       exploreProjectsBtn: 'प्रकल्प पहा',
+      exploreDevBtn: 'विकासक पहा',
       searchPlaceholder: 'विकासकाचे नाव, RERA क्रमांक किंवा शहरावरून शोधा...',
       allCities: 'सर्व शहरे',
       allExpertise: 'सर्व कौशल्ये',
