@@ -9,8 +9,6 @@ import {
   Building2,
   ArrowRight,
   ShieldCheck,
-  Search,
-  Filter,
   LandPlot,
   Briefcase,
   CheckCircle2,
@@ -59,9 +57,6 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
   onNavigateToDashboard
 }) => {
   const { t, language } = useLanguage();
-  const [search, setSearch] = useState('');
-  const [cityFilter, setCityFilter] = useState('ALL');
-  const [expertiseFilter, setExpertiseFilter] = useState('ALL');
   const [landModalOpen, setLandModalOpen] = useState(false);
 
   // Developer Detail Pop-up state with clicked card origin rect for animation
@@ -116,26 +111,6 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
       // ignore
     }
   };
-
-  // Collect all unique cities
-  const allCities = Array.from(
-    new Set(developers.flatMap(d => d.operatingCities))
-  ).sort();
-
-  const filtered = developers.filter(d => {
-    const matchSearch =
-      d.name.toLowerCase().includes(search.toLowerCase()) ||
-      d.reraNumber.toLowerCase().includes(search.toLowerCase()) ||
-      d.operatingCities.some(c => c.toLowerCase().includes(search.toLowerCase()));
-
-    const matchCity =
-      cityFilter === 'ALL' || d.operatingCities.includes(cityFilter);
-
-    const matchExpertise =
-      expertiseFilter === 'ALL' || (d.coreExpertise as string[]).includes(expertiseFilter);
-
-    return matchSearch && matchCity && matchExpertise;
-  });
 
   return (
     <div className="pb-20">
@@ -357,55 +332,11 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
           </div>
         </div>
 
-        {/* Filter and Search Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-slate-200 shadow-sm mb-8">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-            <input
-              type="text"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder={t.hero.searchPlaceholder}
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
-            />
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5">
-              <Filter className="w-3.5 h-3.5 text-slate-400" />
-              <select
-                value={cityFilter}
-                onChange={e => setCityFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 font-semibold focus:outline-none focus:border-emerald-600"
-              >
-                <option value="ALL">{t.hero.allCities}</option>
-                {allCities.map(c => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <select
-                value={expertiseFilter}
-                onChange={e => setExpertiseFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 font-semibold focus:outline-none focus:border-emerald-600"
-              >
-                <option value="ALL">{t.hero.allExpertise}</option>
-                <option value="JV">Joint Venture (JV)</option>
-                <option value="JDA">Joint Development (JDA)</option>
-                <option value="OUTRIGHT">Outright Purchase</option>
-                <option value="REDEVELOPMENT">Redevelopment</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
         {/* Developers Cards Grid (Responsive centered flex-wrap so 5 cards or any count stays balanced) */}
         <div className="flex flex-wrap justify-center gap-4 sm:gap-5 lg:gap-6">
-          {filtered.map(dev => {
+          {developers.map(dev => {
             const logoUrl = getDeveloperLogoUrl(dev);
-            const widthClass = getDeveloperCardWidthClass(filtered.length);
+            const widthClass = getDeveloperCardWidthClass(developers.length);
             return (
               <div
                 key={dev.id}
@@ -454,29 +385,15 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
           })}
         </div>
 
-        {filtered.length === 0 && (
+        {developers.length === 0 && (
           <div className="p-12 text-center rounded-2xl bg-white border border-slate-200 mt-6">
             <Building2 className="w-12 h-12 text-slate-400 mx-auto mb-3" />
             <h3 className="text-base font-bold text-slate-900 mb-1">
-              {developers.length === 0 ? t.hero.noDevListed : t.hero.noDevFound}
+              {t.hero.noDevListed}
             </h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto mb-4">
-              {developers.length === 0
-                ? 'The verified developer network is being updated with approved partners.'
-                : 'Try resetting the city or core expertise filter.'}
+            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              The verified developer network is being updated with approved partners.
             </p>
-            {developers.length > 0 && (
-              <button
-                onClick={() => {
-                  setSearch('');
-                  setCityFilter('ALL');
-                  setExpertiseFilter('ALL');
-                }}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 cursor-pointer"
-              >
-                {t.hero.resetFilters}
-              </button>
-            )}
           </div>
         )}
       </section>
