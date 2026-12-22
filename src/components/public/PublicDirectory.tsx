@@ -294,133 +294,133 @@ export const PublicDirectory: React.FC<PublicDirectoryProps> = ({
           </div>
 
           {/* Platform Trust & Deal Pillars Bar */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm mt-10 max-w-5xl mx-auto text-center">
-            <div>
-              <span className="text-2xl sm:text-3xl font-black text-slate-900">{t.hero.trust1Title}</span>
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">{t.hero.trust1Subtitle}</span>
-            </div>
-            <div className="border-l border-slate-100">
-              <span className="text-2xl sm:text-3xl font-black text-emerald-700">{t.hero.trust2Title}</span>
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">{t.hero.trust2Subtitle}</span>
-            </div>
-            <div className="border-l border-slate-100">
-              <span className="text-2xl sm:text-3xl font-black text-slate-900">{t.hero.trust3Title}</span>
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">{t.hero.trust3Subtitle}</span>
-            </div>
-            <div className="border-l border-slate-100">
-              <span className="text-2xl sm:text-3xl font-black text-slate-900">{t.hero.trust4Title}</span>
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">{t.hero.trust4Subtitle}</span>
-            </div>
-          </div>
-        </div>
-      </section>
+              <div className="grid grid-cols-2 md:grid-cols-4 rounded-2xl bg-white border border-slate-200 shadow-sm mt-10 max-w-5xl mx-auto text-center overflow-hidden">
+                <div className="p-4 sm:p-5 flex flex-col items-center justify-center border-r border-b md:border-b-0 border-slate-100">
+                  <span className="text-lg sm:text-2xl font-black text-slate-900 leading-tight">{t.hero.trust1Title}</span>
+                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-1">{t.hero.trust1Subtitle}</span>
+                </div>
+                  <div className="p-4 sm:p-5 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-slate-100">
+                    <span className="text-lg sm:text-2xl font-black text-emerald-700 leading-tight">{t.hero.trust2Title}</span>
+                    <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-1">{t.hero.trust2Subtitle}</span>
+                  </div>
+                    <div className="p-4 sm:p-5 flex flex-col items-center justify-center border-r border-slate-100">
+                      <span className="text-lg sm:text-2xl font-black text-slate-900 leading-tight">{t.hero.trust3Title}</span>
+                      <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-1">{t.hero.trust3Subtitle}</span>
+                    </div>
+                      <div className="p-4 sm:p-5 flex flex-col items-center justify-center">
+                        <span className="text-lg sm:text-2xl font-black text-slate-900 leading-tight">{t.hero.trust4Title}</span>
+                        <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider block mt-1">{t.hero.trust4Subtitle}</span>
+                      </div>
+                    </div>
+                  </div>
+                </section>
 
-      {/* 2. DEVELOPERS CARD SECTION (REPLACES PROJECT DETAILS) */}
-      <section id="developers-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-emerald-700 uppercase">
-              <Building2 className="w-4 h-4" />
-              <span>{t.hero.verifiedDevBadge}</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
-              {t.hero.verifiedDevTitle}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              {t.hero.verifiedDevSubtitle}
-            </p>
-          </div>
-        </div>
-
-        {/* Developers Cards Grid (Responsive centered flex-wrap so 5 cards or any count stays balanced) */}
-        <div className="flex flex-wrap justify-center gap-4 sm:gap-5 lg:gap-6">
-          {developers.map(dev => {
-            const logoUrl = getDeveloperLogoUrl(dev);
-            const widthClass = getDeveloperCardWidthClass(developers.length);
-            return (
-              <div
-                key={dev.id}
-                onClick={e => handleOpenDevFromCard(dev, e.currentTarget)}
-                className={`${widthClass} group rounded-2xl bg-white border border-slate-200 hover:border-emerald-500/60 p-5 sm:p-6 flex flex-col items-center justify-between text-center transition-all duration-200 shadow-sm hover:shadow-xl hover:-translate-y-1 cursor-pointer`}
-              >
-                {/* Logo + Developer Name */}
-                <div className="w-full flex flex-col items-center">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-50 border border-slate-100 group-hover:border-emerald-200 p-3 flex items-center justify-center mb-4 transition-colors overflow-hidden">
-                    {logoUrl ? (
-                      <img
-                        src={logoUrl}
-                        alt={`${dev.name} logo`}
-                        className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <span className="text-xl font-black text-emerald-700 tracking-tight">
-                        {getDeveloperInitials(dev.name)}
-                      </span>
-                    )}
+                {/* 2. DEVELOPERS CARD SECTION (REPLACES PROJECT DETAILS) */}
+                <section id="developers-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                    <div>
+                      <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-emerald-700 uppercase">
+                        <Building2 className="w-4 h-4" />
+                        <span>{t.hero.verifiedDevBadge}</span>
+                      </div>
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
+                        {t.hero.verifiedDevTitle}
+                      </h2>
+                      <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                        {t.hero.verifiedDevSubtitle}
+                      </p>
+                    </div>
                   </div>
 
-                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors tracking-tight line-clamp-2 min-h-[2.5rem] flex items-center justify-center">
-                    {dev.name}
-                  </h3>
-                </div>
+                  {/* Developers Cards Grid (Responsive centered flex-wrap so 5 cards or any count stays balanced) */}
+                  <div className="flex flex-wrap justify-center gap-4 sm:gap-5 lg:gap-6">
+                    {developers.map(dev => {
+                      const logoUrl = getDeveloperLogoUrl(dev);
+                      const widthClass = getDeveloperCardWidthClass(developers.length);
+                      return (
+                        <div
+                          key={dev.id}
+                          onClick={e => handleOpenDevFromCard(dev, e.currentTarget)}
+                          className={`${widthClass} group rounded-2xl bg-white border border-slate-200 hover:border-emerald-500/60 p-5 sm:p-6 flex flex-col items-center justify-between text-center transition-all duration-200 shadow-sm hover:shadow-xl hover:-translate-y-1 cursor-pointer`}
+                        >
+                          {/* Logo + Developer Name */}
+                          <div className="w-full flex flex-col items-center">
+                            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-50 border border-slate-100 group-hover:border-emerald-200 p-3 flex items-center justify-center mb-4 transition-colors overflow-hidden">
+                              {logoUrl ? (
+                                <img
+                                  src={logoUrl}
+                                  alt={`${dev.name} logo`}
+                                  className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                                  loading="lazy"
+                                />
+                              ) : (
+                                <span className="text-xl font-black text-emerald-700 tracking-tight">
+                                  {getDeveloperInitials(dev.name)}
+                                </span>
+                              )}
+                            </div>
 
-                {/* Primary Card Button: EXPLORE DEVELOPER */}
-                <div className="w-full mt-4 pt-3.5 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={e => {
-                      e.stopPropagation();
-                      const cardEl = e.currentTarget.closest('.group') as HTMLElement | null;
-                      handleOpenDevFromCard(dev, cardEl);
-                    }}
-                    className="w-full py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-emerald-600 group-hover:bg-emerald-600 text-white text-xs font-bold tracking-wide transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <span className="truncate">{t.hero.exploreDevBtn}</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0 group-hover:translate-x-1 transition-transform" />
-                  </button>
-                </div>
+                            <h3 className="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors tracking-tight line-clamp-2 min-h-[2.5rem] flex items-center justify-center">
+                              {dev.name}
+                            </h3>
+                          </div>
+
+                          {/* Primary Card Button: EXPLORE DEVELOPER */}
+                          <div className="w-full mt-4 pt-3.5 border-t border-slate-100">
+                            <button
+                              type="button"
+                              onClick={e => {
+                                e.stopPropagation();
+                                const cardEl = e.currentTarget.closest('.group') as HTMLElement | null;
+                                handleOpenDevFromCard(dev, cardEl);
+                              }}
+                              className="w-full py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-emerald-600 group-hover:bg-emerald-600 text-white text-xs font-bold tracking-wide transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <span className="truncate">{t.hero.exploreDevBtn}</span>
+                              <ArrowRight className="w-3.5 h-3.5 shrink-0 group-hover:translate-x-1 transition-transform" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {developers.length === 0 && (
+                    <div className="p-12 text-center rounded-2xl bg-white border border-slate-200 mt-6">
+                      <Building2 className="w-12 h-12 text-slate-400 mx-auto mb-3" />
+                      <h3 className="text-base font-bold text-slate-900 mb-1">
+                        {t.hero.noDevListed}
+                      </h3>
+                      <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                        The verified developer network is being updated with approved partners.
+                      </p>
+                    </div>
+                  )}
+                </section>
+
+                {/* 3. DIRECT SINGLE-STEP LAND SUBMISSION MODAL (Auto-triggers after 30 seconds) */}
+                <Modal
+                  isOpen={landModalOpen}
+                  onClose={handleCloseLandModal}
+                  title={language === 'mr' ? 'तुमची जमीन दाखल करा — बिल्डर्सकडून थेट ऑफर्स मिळवा' : 'List Your Land — Get Direct Offers from Top Builders'}
+                  subtitle={language === 'mr' ? 'लॉगिनची गरज नाही • एकाच टप्प्यात माहिती भरा' : 'No login required • Complete single-step submission in under 60 seconds'}
+                  maxWidth="3xl"
+                >
+                  <LandSubmitForm
+                    isModal
+                    onSuccess={() => handleCloseLandModal()}
+                    onCancel={handleCloseLandModal}
+                  />
+                </Modal>
+                {/* 4. CARD-ORIGIN DEVELOPER DETAIL & PROJECTS POP-UP */}
+                <DeveloperDetailModal
+                  developer={activeDevModal}
+                  originRect={cardOriginRect}
+                  onClose={() => {
+                    setActiveDevModal(null);
+                    setCardOriginRect(null);
+                  }}
+                />
               </div>
-            );
-          })}
-        </div>
-
-        {developers.length === 0 && (
-          <div className="p-12 text-center rounded-2xl bg-white border border-slate-200 mt-6">
-            <Building2 className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-900 mb-1">
-              {t.hero.noDevListed}
-            </h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              The verified developer network is being updated with approved partners.
-            </p>
-          </div>
-        )}
-      </section>
-
-      {/* 3. DIRECT SINGLE-STEP LAND SUBMISSION MODAL (Auto-triggers after 30 seconds) */}
-      <Modal
-        isOpen={landModalOpen}
-        onClose={handleCloseLandModal}
-        title={language === 'mr' ? 'तुमची जमीन दाखल करा — बिल्डर्सकडून थेट ऑफर्स मिळवा' : 'List Your Land — Get Direct Offers from Top Builders'}
-        subtitle={language === 'mr' ? 'लॉगिनची गरज नाही • एकाच टप्प्यात माहिती भरा' : 'No login required • Complete single-step submission in under 60 seconds'}
-        maxWidth="3xl"
-      >
-        <LandSubmitForm
-          isModal
-          onSuccess={() => handleCloseLandModal()}
-          onCancel={handleCloseLandModal}
-        />
-      </Modal>
-      {/* 4. CARD-ORIGIN DEVELOPER DETAIL & PROJECTS POP-UP */}
-      <DeveloperDetailModal
-        developer={activeDevModal}
-        originRect={cardOriginRect}
-        onClose={() => {
-          setActiveDevModal(null);
-          setCardOriginRect(null);
-        }}
-      />
-    </div>
-  );
+              );
 };
